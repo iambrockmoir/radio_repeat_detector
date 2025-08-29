@@ -1,0 +1,66 @@
+service: song-repeat-detector-v2
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: us-west-2  # Oregon region for PT timezone alignment
+  memorySize: 128
+  timeout: 30
+  environment:
+    TABLE_NAME: ${self:service}-song-plays-${sls:stage}
+    TZ_OFFSET: -7
+    TWILIO_SID: ${env:TWILIO_SID}
+    TWILIO_TOKEN: ${env:TWILIO_TOKEN}
+    FROM_NUMBER: ${env:FROM_NUMBER}
+    TO_NUMBERS: ${env:TO_NUMBERS}
+  
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt SongPlaysTable.Arn
+
+functions:
+  checker:
+    handler: src/handler.lambda_handler
+    events:
+      - schedule: rate(1 minute)
+    description: Detects song repeats on JACK 103.1 and sends SMS alerts
+
+resources:
+  Resources:
+    SongPlaysTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-song-plays-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: date
+            AttributeType: S
+          - AttributeName: song
+            AttributeType: S
+        KeySchema:
+          - AttributeName: date
+            KeyType: HASH
+          - AttributeName: song
+            KeyType: RANGE
+        TimeToLiveSpecification:
+          AttributeName: ttl
+          Enabled: true
+
+plugins:
+  - serverless-python-requirements
+
+custom:
+  pythonRequirements:
+    dockerizePip: false
+    slim: true
+    strip: false
+    usePoetry: false
+    useStaticCache: true
+    useDownloadCache: true

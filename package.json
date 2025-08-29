@@ -1,0 +1,19 @@
+{
+  "name": "song-repeat-detector",
+  "version": "1.0.0",
+  "description": "AWS Lambda function to detect radio song repeats and send SMS alerts",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove",
+    "logs": "serverless logs -f checker -t",
+    "invoke": "serverless invoke -f checker",
+    "test": "python -m pytest tests/ -v"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-python-requirements": "^6.1.0"
+  },
+  "keywords": ["aws", "lambda", "radio", "contest", "sms"],
+  "author": "Claude Flow Swarm",
+  "license": "MIT"
+}
