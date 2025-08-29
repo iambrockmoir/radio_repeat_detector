@@ -52,3 +52,5 @@ coverage.xml
 coordination/
 memory/
 claude-flow.*
+.claude-flow/
+.swarm/
